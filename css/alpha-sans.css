@@ -1,6 +1,6 @@
 @font-face {
   font-family: AlphaSans;
-  src: local("AlphaSans-Thin"), url(./AlphaSans-Thin.woff2) format("woff2"),
+  src: url(./AlphaSans-Thin.woff2) format("woff2"),
     url(./AlphaSans-Thin.woff) format("woff"),
     url(./AlphaSans-Thin.ttf) format("truetype");
   font-style: normal;
@@ -9,7 +9,7 @@
 }
 @font-face {
   font-family: AlphaSans;
-  src: local("AlphaSans-Light"), url(./AlphaSans-Light.woff2) format("woff2"),
+  src: url(./AlphaSans-Light.woff2) format("woff2"),
     url(./AlphaSans-Light.woff) format("woff"),
     url(./AlphaSans-Light.ttf) format("truetype");
   font-style: normal;
@@ -18,8 +18,7 @@
 }
 @font-face {
   font-family: AlphaSans;
-  src: local("AlphaSans-Regular"),
-    url(./AlphaSans-Regular.woff2) format("woff2"),
+  src: url(./AlphaSans-Regular.woff2) format("woff2"),
     url(./AlphaSans-Regular.woff) format("woff"),
     url(./AlphaSans-Regular.ttf) format("truetype");
   font-style: normal;
@@ -28,7 +27,7 @@
 }
 @font-face {
   font-family: AlphaSans;
-  src: local("AlphaSans-Medium"), url(./AlphaSans-Medium.woff2) format("woff2"),
+  src: url(./AlphaSans-Medium.woff2) format("woff2"),
     url(./AlphaSans-Medium.woff) format("woff"),
     url(./AlphaSans-Medium.ttf) format("truetype");
   font-style: normal;
@@ -38,7 +37,7 @@
 
 @font-face {
   font-family: AlphaSans;
-  src: local("AlphaSans-Bold"), url(./AlphaSans-Bold.woff2) format("woff2"),
+  src: url(./AlphaSans-Bold.woff2) format("woff2"),
     url(./AlphaSans-Bold.woff) format("woff"),
     url(./AlphaSans-Bold.ttf) format("truetype");
   font-style: normal;
