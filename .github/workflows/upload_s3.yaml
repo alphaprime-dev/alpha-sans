@@ -1,9 +1,6 @@
 name: upload_s3
 
 on:
-  push:
-    branches:
-      - main
   release:
     types: [published]
 
@@ -25,15 +22,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ap-northeast-2
 
-      - name: Upload legacy URLs
-        if: github.event_name == 'push'
-        env:
-          AWS_DISTRIBUTION_ID: ${{ vars.AWS_DISTRIBUTION_ID }}
-        run:
-          /bin/bash upload_s3
-
       - name: Upload release URLs
-        if: github.event_name == 'release'
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: /bin/bash upload_s3 "$RELEASE_TAG"
