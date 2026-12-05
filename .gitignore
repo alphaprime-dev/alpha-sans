@@ -5,6 +5,7 @@ site/
 .DS_Store
 
 *.yml
+!.github/release-drafter.yml
  
 .vscode
 .python-version
