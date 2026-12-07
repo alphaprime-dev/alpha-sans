@@ -1,0 +1,11 @@
+name-template: 'v$RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+tag-prefix: v
+template: |
+  ## Changes
+  $CHANGES
+categories:
+  - type: version-resolver
+    semver-increment: minor
+    when:
+      label: feature

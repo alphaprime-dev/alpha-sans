@@ -1,14 +1,70 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${AWS_DISTRIBUTION_ID:?AWS_DISTRIBUTION_ID must be set}"
+export LC_ALL=C
+bucket=alphaprime-storage
+prefix=file/AlphaSans
+css=css/alpha-sans.css
+files=(Subset/AlphaSans* "$css")
 
-echo "# Uploading to s3..."
+main() {
+  local number='(0|[1-9][0-9]*)'
+  if (( $# != 1 )) || ! [[ $1 =~ ^v$number\.$number\.$number(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+    printf 'Usage: %s vMAJOR.MINOR.PATCH[-PRERELEASE] (without build metadata)\n' "$0" >&2
+    exit 1
+  fi
+  upload_release "$1"
+}
 
-for font in Subset/AlphaSans*
-do
-  aws s3 cp "$font" "s3://alphaprime-storage/file/AlphaSans/"
-done
-aws s3 cp "./css/alpha-sans.css" "s3://alphaprime-storage/file/AlphaSans/alpha-sans.css"
+upload_release() (
+  local tag=$1 file font references content_type scratch
+  references=$(grep -Eo "url\([[:space:]]*['\"]?([.]/)?AlphaSans[[:alnum:]._-]+['\"]?[[:space:]]*\)" "$css" |
+    grep -Eo 'AlphaSans[[:alnum:]._-]+')
+  while IFS= read -r font; do
+    if [[ ! -f Subset/$font ]]; then
+      printf 'Missing font referenced by %s: %s\n' "$css" "$font" >&2
+      return 1
+    fi
+  done <<< "$references"
 
-aws cloudfront create-invalidation --distribution-id "$AWS_DISTRIBUTION_ID" --paths '/AlphaSans*'
+  scratch=$(mktemp -d)
+  trap 'rm -rf "$scratch"' EXIT
+
+  # Reserve the full file set before publishing any assets for this tag.
+  shasum -a 256 "${files[@]}" > "$scratch/manifest.sha256"
+  put_release_object "$scratch/manifest.sha256" "$prefix/$tag/manifest.sha256" text/plain "$scratch/existing"
+
+  for file in "${files[@]}"; do
+    case $file in
+      *.css) content_type=text/css ;;
+      *.ttf) content_type=font/ttf ;;
+      *.woff) content_type=font/woff ;;
+      *.woff2) content_type=font/woff2 ;;
+      *) content_type=application/octet-stream ;;
+    esac
+    put_release_object "$file" "$prefix/$tag/${file##*/}" "$content_type" "$scratch/existing"
+  done
+)
+
+put_release_object() {
+  local file=$1 key=$2 content_type=$3 existing=$4
+  local cache_control='public, max-age=31536000, immutable' result metadata
+
+  if result=$(aws s3api put-object --bucket "$bucket" --key "$key" --body "$file" \
+    --if-none-match '*' --content-type "$content_type" --cache-control "$cache_control" 2>&1); then
+    return
+  fi
+  if [[ $result != *'(PreconditionFailed)'* ]]; then
+    printf '%s\n' "$result" >&2
+    return 1
+  fi
+
+  metadata=$(aws s3api get-object --bucket "$bucket" --key "$key" \
+    --query '[CacheControl, ContentType]' --output text "$existing")
+  if [[ $metadata != "$cache_control"$'\t'"$content_type" ]] || ! cmp -s "$file" "$existing"; then
+    printf 'Published object differs: s3://%s/%s\n' "$bucket" "$key" >&2
+    return 1
+  fi
+}
+
+main "$@"
